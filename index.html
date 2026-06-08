@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Quản Lý Chuồng Heo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #27ae60;
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --text: #333;
+            --border: #ddd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 { margin: 0; font-size: 24px; text-transform: uppercase; }
+
+        /* --- STYLES CHO TABS (TRANG) --- */
+        .tab-menu {
+            display: flex;
+            background: var(--secondary);
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+        }
+
+        .tab-link {
+            background: inherit;
+            color: white;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .tab-link:hover { background: #415b76; }
+        .tab-link.active { background: var(--accent); }
+
+        .tab-content {
+            display: none;
+            padding: 30px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            animation: fadeEffect 0.5s;
+        }
+
+        @keyframes fadeEffect {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+
+        /* --- STYLES CHO GIAO DIỆN --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            border-top: 5px solid var(--primary);
+        }
+
+        .card h2 { margin-top: 0; color: var(--primary); border-bottom: 2px solid var(--bg); padding-bottom: 10px; font-size: 20px; }
+
+        /* Switch cho Bảng 1 */
+        .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 10px; border-bottom: 1px solid var(--bg); }
+        .switch-row:last-child { border-bottom: none; }
+        .switch-row span { font-weight: 600; font-size: 16px; }
+        .switch { position: relative; display: inline-block; width: 54px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* Input Thời Gian */
+        .time-box { margin-bottom: 20px; background: #f9fafb; padding: 15px; border-radius: 8px; border: 1px solid var(--border); }
+        .time-box h3 { margin: 0 0 15px 0; font-size: 16px; color: #555; text-align: center;}
+        
+        .input-group { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 10px; }
+        .input-group label { width: 40px; font-weight: 600; color: #666; }
+        .input-group input { width: 80px; padding: 8px; border: 1px solid #ccc; border-radius: 5px; text-align: center; font-size: 15px; }
+        
+        .btn-save {
+            width: 100%; padding: 12px; background: var(--primary); color: white;
+            border: none; border-radius: 6px; font-size: 16px; font-weight: bold;
+            cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+        .btn-save:hover { background: var(--accent); }
+
+        /* ── CARD NHIỆT ĐỘ NANO ───────────────────────────────── */
+        .temp-card {
+            border-top: 5px solid #e74c3c;
+            grid-column: 1 / -1; /* Chiếm full hàng */
+        }
+        .temp-card h2 { color: #c0392b; }
+
+        .temp-display-row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .temp-gauge {
+            flex: 1;
+            min-width: 160px;
+            max-width: 220px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 20px 15px 15px;
+            text-align: center;
+            position: relative;
+        }
+
+        .temp-gauge-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .temp-gauge-value {
+            font-size: 46px;
+            font-weight: 700;
+            line-height: 1;
+            margin: 4px 0 6px;
+        }
+
+        .temp-gauge-value.thuc  { color: #e74c3c; }
+        .temp-gauge-value.dat   { color: #2980b9; }
+
+        .temp-gauge-unit {
+            font-size: 18px;
+            font-weight: 600;
+            vertical-align: super;
+            margin-left: 2px;
+        }
+
+        /* Đèn báo trạng thái sưởi */
+        .heating-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 6px;
+            transition: all .4s;
+        }
+        .heating-badge.on  { background: #fde8e8; color: #c0392b; border: 1.5px solid #e74c3c; }
+        .heating-badge.off { background: #eafaf1; color: #1e8449;  border: 1.5px solid #27ae60; }
+        .heating-dot {
+            width: 9px; height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .heating-badge.on  .heating-dot { background: #e74c3c; animation: blink 1s infinite; }
+        .heating-badge.off .heating-dot { background: #27ae60; animation: none; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+        /* Kết nối Nano */
+        .nano-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 18px;
+        }
+        .nano-status.online  { background: #eafaf1; color: #1e8449; }
+        .nano-status.offline { background: #fef9e7; color: #9a7d0a; }
+        .nano-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+        }
+        .nano-status.online  .nano-dot { background: #27ae60; }
+        .nano-status.offline .nano-dot { background: #f39c12; animation: blink 1.5s infinite; }
+
+        /* Thanh kéo nhiệt độ cài đặt */
+        .setpoint-section {
+            background: #f0f7ff;
+            border: 1px solid #aed6f1;
+            border-radius: 10px;
+            padding: 18px 20px;
+        }
+
+        .setpoint-section h3 {
+            margin: 0 0 16px;
+            font-size: 15px;
+            color: #1a5276;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .temp-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(to right, #aed6f1 0%, #2980b9 100%);
+            outline: none;
+            cursor: pointer;
+        }
+        .temp-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: #2980b9;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: background .2s, transform .1s;
+        }
+        .temp-slider::-webkit-slider-thumb:active { transform: scale(1.2); background: #1a6fa8; }
+
+        .slider-val-box {
+            width: 64px;
+            padding: 7px 5px;
+            border: 1.5px solid #2980b9;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a5276;
+            background: #fff;
+        }
+
+        .slider-limits {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 14px;
+            padding: 0 2px;
+        }
+
+        /* Đặc thù cho bảng Cho Ăn */
+        .feeding-row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
+        .feeding-col { flex: 1; background: #fff; padding: 10px; border: 1px solid #ddd; border-radius: 6px; text-align: center; }
+        .feeding-col h4 { margin: 0 0 10px 0; color: #d35400; }
+        .feeding-col input { width: 100%; padding: 6px; margin: 2px 0; text-align: center; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Bảng Điều Khiển Trang Trại</h1>
+    </div>
+
+    <div class="tab-menu">
+        <button class="tab-link active" onclick="openTab(event, 'Trang1')">1. Điều Khiển Tay</button>
+        <button class="tab-link" onclick="openTab(event, 'Trang2')">2. Quạt & Bơm</button>
+        <button class="tab-link" onclick="openTab(event, 'Trang3')">3. Sưởi, Đèn & Cho Ăn</button>
+        <button class="tab-link" onclick="openTab(event, 'Trang4')">4. Giám Sát Nhiệt Độ</button>
+    </div>
+
+    <div id="Trang1" class="tab-content" style="display: block;">
+        <div class="grid-container" style="justify-content: center; display: flex;">
+            <div class="card" style="width: 100%; max-width: 600px;">
+                <h2>NÚT NHẤN TẮT/BẬT</h2>
+                
+                <div class="switch-row" style="background: #ffeaa7; border-radius: 8px; margin-bottom: 10px;">
+                    <span>Chế Độ Chạy Auto (Auto Mode)</span>
+                    <label class="switch"><input type="checkbox" id="BTN_MAN" onchange="sendBool('BTN_MAN', this.checked)"><span class="slider"></span></label>
+                </div>
+                
+                <div class="switch-row">
+                    <span>1. Quạt Thông Gió</span>
+                    <label class="switch"><input type="checkbox" id="BTN_QUAT_M" onchange="sendBool('BTN_QUAT_M', this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="switch-row">
+                    <span>2. Máy Bơm 1</span>
+                    <label class="switch"><input type="checkbox" id="BTN_BOM_M" onchange="sendBool('BTN_BOM_M', this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="switch-row">
+                    <span>3. Máy Bơm 2</span>
+                    <label class="switch"><input type="checkbox" id="BTN_BOM_2_M" onchange="sendBool('BTN_BOM_2_M', this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="switch-row">
+                    <span>4. Hệ Thống Sưởi</span>
+                    <label class="switch"><input type="checkbox" id="BTN_SUOI_M" onchange="sendBool('BTN_SUOI_M', this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="switch-row">
+                    <span>5. Động Cơ Cho Ăn</span>
+                    <label class="switch"><input type="checkbox" id="BTN_CHO_AN_M" onchange="sendBool('BTN_CHO_AN_M', this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="switch-row">
+                    <span>6. Đèn Chiếu Sáng</span>
+                    <label class="switch"><input type="checkbox" id="BTN_DEN_M" onchange="sendBool('BTN_DEN_M', this.checked)"><span class="slider"></span></label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="Trang2" class="tab-content">
+        <div class="grid-container">
+            
+            <div class="card">
+                <h2>1. CÀI ĐẶT QUẠT GIÓ</h2>
+                <div class="time-box">
+                    <div class="input-group">
+                        <label>BẬT:</label>
+                        <input type="number" id="BIEN_GIO_ON_QUAT" placeholder="Giờ">
+                        <span>:</span>
+                        <input type="number" id="BIEN_PHUT_ON_QUAT" placeholder="Phút">
+                    </div>
+                    <div class="input-group">
+                        <label>TẮT:</label>
+                        <input type="number" id="BIEN_GIO_OFF_QUAT" placeholder="Giờ">
+                        <span>:</span>
+                        <input type="number" id="BIEN_PHUT_OFF_QUAT" placeholder="Phút">
+                    </div>
+                    <button class="btn-save" onclick="saveSettings(['BIEN_GIO_ON_QUAT', 'BIEN_PHUT_ON_QUAT', 'BIEN_GIO_OFF_QUAT', 'BIEN_PHUT_OFF_QUAT'])">LƯU CÀI ĐẶT QUẠT</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>2. CÀI ĐẶT BƠM 1</h2>
+                <div class="time-box">
+                    <div class="input-group">
+                        <label>BẬT:</label>
+                        <input type="number" id="BIEN_GIO_ON_BOM" placeholder="Giờ">
+                        <span>:</span>
+                        <input type="number" id="BIEN_PHUT_ON_BOM" placeholder="Phút">
+                    </div>
+                    <div class="input-group">
+                        <label>TẮT:</label>
+                        <input type="number" id="BIEN_GIO_OFF_BOM" placeholder="Giờ">
+                        <span>:</span>
+                        <input type="number" id="BIEN_PHUT_OFF_BOM" placeholder="Phút">
+                    </div>
+                    <button class="btn-save" onclick="saveSettings(['BIEN_GIO_ON_BOM', 'BIEN_PHUT_ON_BOM', 'BIEN_GIO_OFF_BOM', 'BIEN_PHUT_OFF_BOM'])">LƯU BƠM 1</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>3. CÀI ĐẶT BƠM 2</h2>
+                <div class="time-box">
+                    <div class="input-group">
+                        <label>BẬT:</label>
+                        <input type="number" id="BIEN_GIO_ON_BOM2" placeholder="Giờ">
+                        <span>:</span>
+                        <input type="number" id="BIEN_PHUT_ON_BOM2" placeholder="Phút">
+                    </div>
+                    <div class="input-group">
+                        <label>TẮT:</label>
+                        <input type="number" id="BIEN_GIO_OFF_BOM2" placeholder="Giờ">
+                        <span>:</span>
+                        <input type="number" id="BIEN_PHUT_OFF_BOM2" placeholder="Phút">
+                    </div>
+                    <button class="btn-save" onclick="saveSettings(['BIEN_GIO_ON_BOM2', 'BIEN_PHUT_ON_BOM2', 'BIEN_GIO_OFF_BOM2', 'BIEN_PHUT_OFF_BOM2'])">LƯU BƠM 2</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="Trang3" class="tab-content">
+        <div class="grid-container">
+
+            <div class="card">
+                <h2>4. CÀI ĐẶT SƯỞI</h2>
+                <div class="time-box">
+                    <div class="input-group">
+                        <label>BẬT:</label>
+                        <input type="number" id="BIEN_GIO_ON_SUOI" placeholder="Giờ">
+                        <span>:</span>
+                        <input type="number" id="BIEN_PHUT_ON_SUOI" placeholder="Phút">
+                    </div>
+                    <div class="input-group">
+                        <label>TẮT:</label>
+                        <input type="number" id="BIEN_GIO_OFF_SUOI" placeholder="Giờ">
+                        <span>:</span>
+                        <input type="number" id="BIEN_PHUT_OFF_SUOI" placeholder="Phút">
+                    </div>
+                    <button class="btn-save" onclick="saveSettings(['BIEN_GIO_ON_SUOI', 'BIEN_PHUT_ON_SUOI', 'BIEN_GIO_OFF_SUOI', 'BIEN_PHUT_OFF_SUOI'])">LƯU CÀI ĐẶT SƯỞI</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>5. LỊCH CHO ĂN TỰ ĐỘNG</h2>
+                <div class="time-box">
+                    <h3 style="margin-bottom: 10px;">Cài đặt 3 cữ ăn trong ngày</h3>
+                    
+                    <div class="feeding-row">
+                        <div class="feeding-col">
+                            <h4>Cữ 1</h4>
+                            <input type="number" id="BIEN_GIO_ON_CHO_AN" placeholder="Giờ">
+                            <input type="number" id="BIEN_PHUT_ON_CHO_AN" placeholder="Phút">
+                        </div>
+                        <div class="feeding-col">
+                            <h4>Cữ 2</h4>
+                            <input type="number" id="BIEN_GIO_ON_CHO_AN_2" placeholder="Giờ">
+                            <input type="number" id="BIEN_PHUT_ON_CHO_AN_2" placeholder="Phút">
+                        </div>
+                        <div class="feeding-col">
+                            <h4>Cữ 3</h4>
+                            <input type="number" id="BIEN_GIO_ON_CHO_AN_3" placeholder="Giờ">
+                            <input type="number" id="BIEN_PHUT_ON_CHO_AN_3" placeholder="Phút">
+                        </div>
+                    </div>
+                    
+                    <button class="btn-save" onclick="saveSettings(['BIEN_GIO_ON_CHO_AN', 'BIEN_PHUT_ON_CHO_AN', 'BIEN_GIO_ON_CHO_AN_2', 'BIEN_PHUT_ON_CHO_AN_2', 'BIEN_GIO_ON_CHO_AN_3', 'BIEN_PHUT_ON_CHO_AN_3'])">LƯU LỊCH CHO ĂN</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>6. CÀI ĐẶT ĐÈN</h2>
+                <div class="time-box">
+                    <div class="input-group">
+                        <label>BẬT:</label>
+                        <input type="number" id="BIEN_GIO_ON_DEN" placeholder="Giờ">
+                        <span>:</span>
+                        <input type="number" id="BIEN_PHUT_ON_DEN" placeholder="Phút">
+                    </div>
+                    <div class="input-group">
+                        <label>TẮT:</label>
+                        <input type="number" id="BIEN_GIO_OFF_DEN" placeholder="Giờ">
+                        <span>:</span>
+                        <input type="number" id="BIEN_PHUT_OFF_DEN" placeholder="Phút">
+                    </div>
+                    <button class="btn-save" onclick="saveSettings(['BIEN_GIO_ON_DEN', 'BIEN_PHUT_ON_DEN', 'BIEN_GIO_OFF_DEN', 'BIEN_PHUT_OFF_DEN'])">LƯU CÀI ĐẶT ĐÈN</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="Trang4" class="tab-content">
+        <div class="grid-container" style="justify-content:center; display:flex;">
+            <div class="card temp-card" style="width:100%; max-width:700px;">
+                <h2>🌡️ GIÁM SÁT & ĐIỀU KHIỂN NHIỆT ĐỘ (ARDUINO NANO)</h2>
+
+                <!-- Trạng thái kết nối Nano -->
+                <div style="text-align:center;">
+                    <span class="nano-status offline" id="nano-status-badge">
+                        <span class="nano-dot"></span>
+                        <span id="nano-status-text">Đang chờ kết nối Nano...</span>
+                    </span>
+                </div>
+
+                <!-- 2 đồng hồ nhiệt độ -->
+                <div class="temp-display-row">
+                    <div class="temp-gauge">
+                        <div class="temp-gauge-label">Nhiệt Độ Thực Tế</div>
+                        <div class="temp-gauge-value thuc">
+                            <span id="nhiet-do-thuc">--</span><span class="temp-gauge-unit">°C</span>
+                        </div>
+                        <div id="heating-badge" class="heating-badge off">
+                            <span class="heating-dot"></span>
+                            <span id="heating-text">Sưởi: Tắt</span>
+                        </div>
+                    </div>
+
+                    <div class="temp-gauge">
+                        <div class="temp-gauge-label">Nhiệt Độ Cài Đặt (Nano)</div>
+                        <div class="temp-gauge-value dat">
+                            <span id="nhiet-do-cai-dat-hien-thi">--</span><span class="temp-gauge-unit">°C</span>
+                        </div>
+                        <div style="font-size:12px; color:#888; margin-top:8px;">Giá trị đang chạy trên Nano</div>
+                    </div>
+                </div>
+
+                <!-- Thanh kéo cài đặt nhiệt độ từ Web -->
+                <div class="setpoint-section">
+                    <h3>⚙️ Điều Chỉnh Nhiệt Độ Cài Đặt Từ Web</h3>
+                    <div class="slider-row">
+                        <span style="font-size:13px;color:#666;white-space:nowrap;">0°C</span>
+                        <input  type="range"
+                                class="temp-slider"
+                                id="setpoint-slider"
+                                min="0" max="100" step="0.5" value="40"
+                                oninput="onSliderInput(this.value)">
+                        <span style="font-size:13px;color:#666;white-space:nowrap;">100°C</span>
+                        <input  type="number"
+                                class="slider-val-box"
+                                id="setpoint-input"
+                                min="0" max="100" step="0.5" value="40"
+                                oninput="onManualInput(this.value)">
+                        <span style="font-size:16px;font-weight:700;color:#1a5276;">°C</span>
+                    </div>
+                    <div class="slider-limits">
+                        <span>Kéo thanh trượt hoặc nhập trực tiếp để thay đổi nhiệt độ cài đặt</span>
+                    </div>
+                    <button class="btn-save" style="background:#1a5276;" onclick="saveSetpoint()">
+                        📤 GỬI NHIỆT ĐỘ CÀI ĐẶT XUỐNG NANO
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // --- SCRIPT 1: XỬ LÝ CHUYỂN TRANG (TABS) ---
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tab-link");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+
+        // --- SCRIPT 2: CẤU HÌNH FIREBASE ---
+        const firebaseConfig = {
+            databaseURL: "https://chuong-heo-thong-minh-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const refWebToPLC  = db.ref('Device_Control/Web_To_PLC');
+        const refPLCToWeb  = db.ref('Device_Control/PLC_To_Web');
+
+        // ── Firebase refs cho Nano ──────────────────────────────────────
+        const refNanoToWeb = db.ref('Device_Control/Nano_To_Web');
+        const refWebToNano = db.ref('Device_Control/Web_To_Nano');
+
+        // ── Đồng bộ thanh slider <-> ô nhập số ─────────────────────────
+        function onSliderInput(val) {
+            document.getElementById('setpoint-input').value = parseFloat(val).toFixed(1);
+        }
+        function onManualInput(val) {
+            let v = parseFloat(val);
+            if (isNaN(v)) return;
+            v = Math.min(100, Math.max(0, v));
+            document.getElementById('setpoint-slider').value = v;
+        }
+
+        // ── Gửi nhiệt độ cài đặt lên Firebase -> Python -> Nano ────────
+        function saveSetpoint() {
+            const val = parseFloat(document.getElementById('setpoint-input').value);
+            if (isNaN(val) || val < 0 || val > 100) {
+                alert('Giá trị không hợp lệ! Vui lòng nhập từ 0 đến 100°C.');
+                return;
+            }
+            refWebToNano.update({ NHIET_DO_CAI_DAT: val })
+                .then(() => alert(`✅ Đã gửi nhiệt độ cài đặt ${val.toFixed(1)}°C xuống Nano!`))
+                .catch(e => alert('❌ Lỗi khi gửi: ' + e));
+        }
+
+        // ── Lắng nghe dữ liệu từ Nano ──────────────────────────────────
+        refNanoToWeb.on('value', (snapshot) => {
+            const d = snapshot.val();
+            if (!d) return;
+
+            // Nhiệt độ thực
+            if (d.NHIET_DO_THUC !== undefined) {
+                document.getElementById('nhiet-do-thuc').textContent =
+                    parseFloat(d.NHIET_DO_THUC).toFixed(1);
+            }
+            // Nhiệt độ cài đặt đang chạy trên Nano
+            if (d.NHIET_DO_CAI_DAT !== undefined) {
+                document.getElementById('nhiet-do-cai-dat-hien-thi').textContent =
+                    parseFloat(d.NHIET_DO_CAI_DAT).toFixed(1);
+                // Đồng bộ thanh slider theo giá trị Nano đang dùng
+                document.getElementById('setpoint-slider').value = d.NHIET_DO_CAI_DAT;
+                document.getElementById('setpoint-input').value  =
+                    parseFloat(d.NHIET_DO_CAI_DAT).toFixed(1);
+            }
+            // Trạng thái sưởi
+            const badge   = document.getElementById('heating-badge');
+            const heatTxt = document.getElementById('heating-text');
+            if (d.HEATING) {
+                badge.className   = 'heating-badge on';
+                heatTxt.textContent = 'Sưởi: Đang Bật';
+            } else {
+                badge.className   = 'heating-badge off';
+                heatTxt.textContent = 'Sưởi: Tắt';
+            }
+            // Trạng thái kết nối
+            const statusBadge = document.getElementById('nano-status-badge');
+            const statusText  = document.getElementById('nano-status-text');
+            if (d.KET_NOI) {
+                statusBadge.className  = 'nano-status online';
+                statusText.textContent = '● Nano đang kết nối';
+            } else {
+                statusBadge.className  = 'nano-status offline';
+                statusText.textContent = '⚠ Nano mất kết nối';
+            }
+        });
+
+        // --- SCRIPT 3: GỬI LỆNH XUỐNG PLC ---
+        // Hàm gửi BOOL (Công tắc)
+        function sendBool(tagName, isChecked) {
+            refWebToPLC.child(tagName).set(isChecked)
+                .catch((error) => console.error("Lỗi:", error));
+        }
+
+        // Hàm gửi INT (Cụm cài đặt thời gian)
+        function saveSettings(tagNamesArray) {
+            let updates = {};
+            let hasData = false;
+            
+            tagNamesArray.forEach(tag => {
+                let inputElement = document.getElementById(tag);
+                if(inputElement && inputElement.value !== "") {
+                    updates[tag] = parseInt(inputElement.value);
+                    hasData = true;
+                }
+            });
+
+            if (hasData) {
+                refWebToPLC.update(updates)
+                    .then(() => {
+                        alert("Đã lưu cấu hình xuống hệ thống thành công!");
+                        // Tự động xóa ô nhập để chuẩn bị cho lần nhập sau
+                        tagNamesArray.forEach(tag => {
+                            let el = document.getElementById(tag);
+                            if(el) el.value = "";
+                        });
+                    })
+                    .catch((error) => alert("Lỗi khi gửi: " + error));
+            } else {
+                alert("Vui lòng nhập ít nhất 1 thông số trước khi nhấn Lưu!");
+            }
+        }
+
+        // --- SCRIPT 4: LẮNG NGHE DỮ LIỆU TỪ PLC ---
+        refPLCToWeb.on('value', (snapshot) => {
+            const data = snapshot.val();
+            if (!data) return;
+
+            // Đồng bộ trạng thái các công tắc
+            const boolTags = ['BTN_MAN', 'BTN_BOM_M', 'BTN_BOM_2_M', 'BTN_QUAT_M', 'BTN_SUOI_M', 'BTN_DEN_M', 'BTN_CHO_AN_M'];
+            boolTags.forEach(tag => {
+                if (data[tag] !== undefined) {
+                    let switchElement = document.getElementById(tag);
+                    if(switchElement) switchElement.checked = data[tag];
+                }
+            });
+
+            // Đồng bộ thông số Giờ/Phút đang chạy trên PLC vào Placeholder
+            const intTags = Object.keys(data).filter(key => key.includes("BIEN_"));
+            intTags.forEach(tag => {
+                let inputElement = document.getElementById(tag);
+                if(inputElement) {
+                    let text = tag.includes("GIO") ? "Giờ" : "Phút";
+                    inputElement.placeholder = `${text} PLC: ${data[tag]}`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
